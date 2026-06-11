@@ -89,7 +89,7 @@ import (
 	"slices"
 	"unsafe"
 
-	"go.starlark.net/syntax"
+	"github.com/superlinear-space/starlark-go/syntax"
 )
 
 const magic = "!sky"

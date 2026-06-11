@@ -1,15 +1,47 @@
+# Starlark in Go (with decorators)
 
-<!-- This file is the project homepage for go.starlark.net -->
+This is a fork of [google/starlark-go](https://github.com/google/starlark-go)
+that adds an **opt-in Python-style decorator** extension to the language.
+All credit for Starlark in Go goes to the upstream authors; this fork tracks
+upstream and layers the decorator feature on top. See `LICENSE` (BSD-3-Clause).
 
-# Starlark in Go
+The import path for the Go package is
+`"github.com/superlinear-space/starlark-go/starlark"`.
 
-[![Go Tests](https://github.com/google/starlark-go/actions/workflows/tests.yml/badge.svg)](https://github.com/google/starlark-go/actions/workflows/tests.yml)
-[![Go Reference](https://pkg.go.dev/badge/go.starlark.net/starlark.svg)](https://pkg.go.dev/go.starlark.net/starlark)
+> **Note:** Decorators make this a non-standard Starlark dialect. Scripts that
+> use `@` will not run on upstream starlark-go or other Starlark implementations
+> (Bazel, Buck2, the Java/Rust engines). The feature is off by default, so files
+> that don't opt in remain spec-compliant.
 
-This is the home of the _Starlark in Go_ project.
+## Decorators (extension)
+
+Enable decorators per file via `syntax.FileOptions{Decorators: true}`, then use
+`@`-syntax on `def` statements exactly as in Python. Decorators desugar to
+`name = deco(name)` and stack innermost-first (`@a @b def f` → `f = a(b(f))`):
+
+```python
+@test
+def test_alpha():
+    return "a"
+
+@test
+@twice               # test_beta = test(twice(test_beta))
+def test_beta():
+    return "b"
+```
+
+```go
+opts := &syntax.FileOptions{Decorators: true}
+thread := &starlark.Thread{Name: "main"}
+globals, err := starlark.ExecFileOptions(opts, thread, "tests.star", src, predeclared)
+```
+
+Without `Decorators: true`, an `@` is a parse error.
+
+---
+
 Starlark in Go is an interpreter for Starlark, implemented in Go.
 Starlark was formerly known as Skylark.
-The import path for the Go package is `"go.starlark.net/starlark"`.
 
 Starlark is a dialect of Python intended for use as a configuration language.
 Like Python, it is an untyped dynamic language with high-level data
@@ -40,7 +72,7 @@ languages and compilers.
 
 * About the Go implementation: [doc/impl.md](doc/impl.md)
 
-* API documentation: [pkg.go.dev/go.starlark.net/starlark](https://pkg.go.dev/go.starlark.net/starlark)
+* API documentation: [pkg.go.dev/github.com/superlinear-space/starlark-go/starlark](https://pkg.go.dev/github.com/superlinear-space/starlark-go/starlark)
 
 * Mailing list: [starlark-go](https://groups.google.com/forum/#!forum/starlark-go)
 
@@ -53,7 +85,7 @@ Build the code:
 ```shell
 # check out the code and dependencies,
 # and install interpreter in $GOPATH/bin
-$ go install go.starlark.net/cmd/starlark@latest
+$ go install github.com/superlinear-space/starlark-go/cmd/starlark@latest
 ```
 
 Run the interpreter:
@@ -94,7 +126,7 @@ When you have finished, type `Ctrl-D` to close the REPL's input stream.
 Embed the interpreter in your Go program:
 
 ```go
-import "go.starlark.net/starlark"
+import "github.com/superlinear-space/starlark-go/starlark"
 
 // Execute Starlark program in a file.
 thread := &starlark.Thread{Name: "my thread"}

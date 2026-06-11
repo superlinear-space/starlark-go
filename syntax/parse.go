@@ -171,7 +171,7 @@ func (p *parser) parseFile() *File {
 }
 
 func (p *parser) parseStmt(stmts []Stmt) []Stmt {
-	if p.tok == DEF {
+	if p.tok == DEF || p.tok == AT {
 		return append(stmts, p.parseDefStmt())
 	} else if p.tok == IF {
 		return append(stmts, p.parseIfStmt())
@@ -184,7 +184,18 @@ func (p *parser) parseStmt(stmts []Stmt) []Stmt {
 }
 
 func (p *parser) parseDefStmt() Stmt {
-	defpos := p.nextToken() // consume DEF
+	// Decorators: zero or more '@' expression newline, preceding 'def'.
+	var decorators []Expr
+	for p.tok == AT {
+		if !p.options.Decorators {
+			p.in.errorf(p.tokval.pos, "decorators are not enabled (use FileOptions.Decorators)")
+		}
+		p.nextToken() // consume '@'
+		decorators = append(decorators, p.parseTest())
+		p.consume(NEWLINE)
+	}
+
+	defpos := p.consume(DEF)
 	id := p.parseIdent()
 	lparen := p.consume(LPAREN)
 	params := p.parseParams()
@@ -192,12 +203,13 @@ func (p *parser) parseDefStmt() Stmt {
 	p.consume(COLON)
 	body := p.parseSuite()
 	return &DefStmt{
-		Def:    defpos,
-		Name:   id,
-		Lparen: lparen,
-		Params: params,
-		Rparen: rparen,
-		Body:   body,
+		Def:        defpos,
+		Name:       id,
+		Lparen:     lparen,
+		Params:     params,
+		Rparen:     rparen,
+		Body:       body,
+		Decorators: decorators,
 	}
 }
 

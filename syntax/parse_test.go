@@ -15,9 +15,9 @@ import (
 	"strings"
 	"testing"
 
-	"go.starlark.net/internal/chunkedfile"
-	"go.starlark.net/starlarktest"
-	"go.starlark.net/syntax"
+	"github.com/superlinear-space/starlark-go/internal/chunkedfile"
+	"github.com/superlinear-space/starlark-go/starlarktest"
+	"github.com/superlinear-space/starlark-go/syntax"
 )
 
 func TestExprParseTrees(t *testing.T) {
@@ -205,6 +205,40 @@ def h():
 		if got := treeString(f.Stmts[0]); test.want != got {
 			t.Errorf("parse `%s` = %s, want %s", test.input, got, test.want)
 		}
+	}
+}
+
+// TestDecoratorParseTrees checks that '@' decorators (a non-standard
+// extension, gated by FileOptions.Decorators) attach to the following def.
+func TestDecoratorParseTrees(t *testing.T) {
+	opts := &syntax.FileOptions{Decorators: true}
+	for _, test := range []struct {
+		input, want string
+	}{
+		{"@deco\ndef f(): pass",
+			`(DefStmt Name=f Body=((BranchStmt Token=pass)) Decorators=(deco))`},
+		{"@a.b\ndef f(): pass",
+			`(DefStmt Name=f Body=((BranchStmt Token=pass)) Decorators=((DotExpr X=a Name=b)))`},
+		{"@deco(1)\ndef f(): pass",
+			`(DefStmt Name=f Body=((BranchStmt Token=pass)) Decorators=((CallExpr Fn=deco Args=(1))))`},
+		{"@a\n@b\ndef f(): pass", // stacked, outermost first
+			`(DefStmt Name=f Body=((BranchStmt Token=pass)) Decorators=(a b))`},
+	} {
+		f, err := opts.Parse("foo.star", test.input, 0)
+		if err != nil {
+			t.Errorf("parse `%s` failed: %v", test.input, stripPos(err))
+			continue
+		}
+		if got := treeString(f.Stmts[0]); test.want != got {
+			t.Errorf("parse `%s` = %s, want %s", test.input, got, test.want)
+		}
+	}
+}
+
+// TestDecoratorsDisabled checks that '@' is rejected without the option.
+func TestDecoratorsDisabled(t *testing.T) {
+	if _, err := syntax.Parse("foo.star", "@deco\ndef f(): pass", 0); err == nil {
+		t.Error("parsing a decorator without FileOptions.Decorators succeeded, want error")
 	}
 }
 
@@ -466,7 +500,7 @@ func TestFilePortion(t *testing.T) {
 // dataFile is the same as starlarktest.DataFile.
 // We make a copy to avoid a dependency cycle.
 var dataFile = func(pkgdir, filename string) string {
-	return filepath.Join(build.Default.GOPATH, "src/go.starlark.net", pkgdir, filename)
+	return filepath.Join(build.Default.GOPATH, "src/github.com/superlinear-space/starlark-go", pkgdir, filename)
 }
 
 func BenchmarkParse(b *testing.B) {

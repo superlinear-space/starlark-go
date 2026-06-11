@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"go.starlark.net/starlark"
-	"go.starlark.net/starlarkstruct"
-	"go.starlark.net/starlarktest"
+	"github.com/superlinear-space/starlark-go/starlark"
+	"github.com/superlinear-space/starlark-go/starlarkstruct"
+	"github.com/superlinear-space/starlark-go/starlarktest"
 )
 
 func Test(t *testing.T) {

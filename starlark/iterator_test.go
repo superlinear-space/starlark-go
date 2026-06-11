@@ -18,7 +18,7 @@ import (
 	"reflect"
 	"testing"
 
-	. "go.starlark.net/starlark"
+	. "github.com/superlinear-space/starlark-go/starlark"
 )
 
 func TestTupleElements(t *testing.T) {

@@ -23,7 +23,7 @@
 //
 // Operands, logically uint32s, are encoded using little-endian 7-bit
 // varints, the top bit indicating that more bytes follow.
-package compile // import "go.starlark.net/internal/compile"
+package compile // import "github.com/superlinear-space/starlark-go/internal/compile"
 
 import (
 	"bytes"
@@ -35,8 +35,8 @@ import (
 	"strings"
 	"sync"
 
-	"go.starlark.net/resolve"
-	"go.starlark.net/syntax"
+	"github.com/superlinear-space/starlark-go/resolve"
+	"github.com/superlinear-space/starlark-go/syntax"
 )
 
 // Disassemble causes the assembly code for each function
@@ -1168,6 +1168,17 @@ func (fcomp *fcomp) stmt(stmt syntax.Stmt) {
 
 	case *syntax.DefStmt:
 		fcomp.function(stmt.Function.(*resolve.Function))
+		// Apply decorators innermost first: @a @b def f -> f = a(b(f)).
+		// The function value is on the stack; for each decorator push the
+		// decorator, swap it below the value, and call it with one argument.
+		for i := len(stmt.Decorators) - 1; i >= 0; i-- {
+			dec := stmt.Decorators[i]
+			fcomp.expr(dec)
+			fcomp.emit(EXCH)
+			start, _ := dec.Span()
+			fcomp.setPos(start)
+			fcomp.emit1(CALL, 1<<8)
+		}
 		fcomp.set(stmt.Name)
 
 	case *syntax.ForStmt:

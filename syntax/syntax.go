@@ -3,7 +3,7 @@
 // license that can be found in the LICENSE file.
 
 // Package syntax provides a Starlark parser and abstract syntax tree.
-package syntax // import "go.starlark.net/syntax"
+package syntax // import "github.com/superlinear-space/starlark-go/syntax"
 
 // A Node is a node in a Starlark syntax tree.
 type Node interface {
@@ -121,18 +121,23 @@ func (x *AssignStmt) Span() (start, end Position) {
 // A DefStmt represents a function definition.
 type DefStmt struct {
 	commentsRef
-	Def    Position
-	Name   *Ident
-	Lparen Position
-	Params []Expr // param = ident | ident=expr | * | *ident | **ident
-	Rparen Position
-	Body   []Stmt
+	Def        Position
+	Name       *Ident
+	Lparen     Position
+	Params     []Expr // param = ident | ident=expr | * | *ident | **ident
+	Rparen     Position
+	Body       []Stmt
+	Decorators []Expr // outermost first; applied innermost first (requires FileOptions.Decorators)
 
 	Function any // a *resolve.Function, set by resolver
 }
 
 func (x *DefStmt) Span() (start, end Position) {
 	_, end = x.Body[len(x.Body)-1].Span()
+	if len(x.Decorators) > 0 {
+		start, _ = x.Decorators[0].Span()
+		return start, end
+	}
 	return x.Def, end
 }
 

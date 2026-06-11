@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"go.starlark.net/starlark"
+	"github.com/superlinear-space/starlark-go/starlark"
 )
 
 func TestPerThreadNowReturnsCorrectTime(t *testing.T) {

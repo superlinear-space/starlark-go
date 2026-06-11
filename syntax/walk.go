@@ -38,6 +38,9 @@ func Walk(n Node, f func(Node) bool) {
 		Walk(n.RHS, f)
 
 	case *DefStmt:
+		for _, dec := range n.Decorators {
+			Walk(dec, f)
+		}
 		Walk(n.Name, f)
 		for _, param := range n.Params {
 			Walk(param, f)

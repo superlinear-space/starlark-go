@@ -7,9 +7,9 @@ import (
 	"os"
 	"slices"
 
-	"go.starlark.net/internal/compile"
-	"go.starlark.net/internal/spell"
-	"go.starlark.net/syntax"
+	"github.com/superlinear-space/starlark-go/internal/compile"
+	"github.com/superlinear-space/starlark-go/internal/spell"
+	"github.com/superlinear-space/starlark-go/syntax"
 )
 
 const vmdebug = false // TODO(adonovan): use a bitfield of specific kinds of error.

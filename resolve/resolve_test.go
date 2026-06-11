@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"go.starlark.net/internal/chunkedfile"
-	"go.starlark.net/resolve"
-	"go.starlark.net/starlarktest"
-	"go.starlark.net/syntax"
+	"github.com/superlinear-space/starlark-go/internal/chunkedfile"
+	"github.com/superlinear-space/starlark-go/resolve"
+	"github.com/superlinear-space/starlark-go/starlarktest"
+	"github.com/superlinear-space/starlark-go/syntax"
 )
 
 // A test may enable non-standard options by containing (e.g.) "option:recursion".
